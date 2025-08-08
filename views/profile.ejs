@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex flex-col items-center py-10">
+    <!-- Navbar -->
+    <nav class="w-full max-w-xl flex items-center justify-between bg-white rounded-xl shadow-md px-6 py-4 mb-8">
+        <div class="flex items-center gap-2">
+            <form method="post" action="/logout">
+                <button type="submit"
+                    class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-semibold transition flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="w-5 h-5">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6A2.25 2.25 0 005.25 5.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 12H9m0 0l3-3m-3 3l3 3" />
+                    </svg>
+                    Logout
+                </button>
+            </form>
+        </div>
+        <!-- <div class="flex items-center gap-4">
+            <a href="/profile" class="text-blue-600 font-semibold hover:underline">Profile</a>
+            <a href="/explore" class="text-gray-700 font-semibold hover:text-blue-600 transition">Explore</a>
+            <a href="/settings" class="text-gray-700 font-semibold hover:text-blue-600 transition">Settings</a>
+        </div> -->
+    </nav>
+    <div class="w-full max-w-xl bg-white rounded-xl shadow-lg p-8">
+
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">Hello, <span class="text-blue-600">
+                <%= user.name %>
+            </span>!</h1>
+        <p class="text-gray-600 mb-6">You can create a new post below.</p>
+        <!-- Form for Post -->
+        <form class="mb-8" method="post" action="/createPost">
+            <label for="post" class="block text-lg font-medium text-gray-700 mb-2">Write your post</label>
+            <textarea id="post" name="post" rows="3"
+                class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none mb-4"
+                placeholder="What's on your mind?"></textarea>
+            <button type="submit"
+                class="bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700 transition">Create
+                Post</button>
+        </form>
+
+        <!-- Outer Container for Heading + Posts -->
+        <div>
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Your Posts</h2>
+            <!-- Inner Container for Posts -->
+            <div class="space-y-4">
+                <!-- Post with username and action buttons -->
+                <% user.posts.reverse().forEach((post)=> { %>
+                    <div class="border border-gray-300 rounded-lg p-4 bg-gray-50">
+                        <!-- Username Div -->
+                        <div class="flex items-center mb-2">
+                            <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-medium">@<%=
+                                    user.username %></span>
+                        </div>
+                        <p class="text-gray-700 mb-3">
+                            <%= post.content %>
+                        </p>
+                        <div class="flex gap-2">
+                            <!-- Form for Like button-->
+                            <form method="post" action="/likePost" class="inline">
+                                <input type="hidden" name="postId" value="<%= post._id %>">
+                                <button type="submit"
+                                    class="flex items-center gap-1 bg-pink-100 hover:bg-pink-200 text-pink-600 px-3 py-1 rounded-full text-sm font-semibold transition">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M21 8.25c0-2.485-2.239-4.5-5-4.5-1.54 0-2.94.805-3.75 2.018C11.94 4.555 10.54 3.75 9 3.75c-2.761 0-5 2.015-5 4.5 0 7.25 8 11 8 11s8-3.75 8-11z" />
+                                    </svg>
+                                    <%= post.likes.indexOf(user._id)===-1 ? "Like" : "Unlike" %>
+                                </button>
+                            </form>
+                            <!-- Edit button -->
+                            <a href="/editPost/<%= post._id %>"
+                                class="flex items-center gap-1 bg-yellow-100 hover:bg-yellow-200 text-yellow-700 px-3 py-1 rounded-full text-sm font-semibold transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                    stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M16.862 4.487a2.1 2.1 0 113.02 2.92L7.5 19.793l-4 1 1-4 12.362-12.306z" />
+                                </svg>
+                                Edit
+                            </a>
+                            <!-- Form for Delete button -->
+                            <form method="post" action="/deletePost" class="inline"
+                                onsubmit="return confirm('Are you sure you want to delete this post?');">
+                                <input type="hidden" name="postId" value="<%= post._id %>">
+                                <button type="submit"
+                                    class="flex items-center gap-1 bg-red-100 hover:bg-red-200 text-red-600 px-3 py-1 rounded-full text-sm font-semibold transition">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <% }) %>
+            </div>
+        </div>
+
+    </div>
+</body>
+
+</html>
